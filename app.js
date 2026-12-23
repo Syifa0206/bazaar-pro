@@ -343,6 +343,41 @@ function makeDynamicQRIS(staticQris, amount) {
   return qris + crc16(qris);
 }
 
+function downloadQrisImage(filename) {
+  const box = $('qrisBox');
+  const canvas = box.querySelector('canvas');
+  const img = box.querySelector('img');
+
+  const saveDataUrl = (url) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  if (canvas) {
+    // Tambah latar putih & margin agar mudah di-scan dari galeri
+    const pad = 20;
+    const out = document.createElement('canvas');
+    out.width = canvas.width + pad * 2;
+    out.height = canvas.height + pad * 2;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, out.width, out.height);
+    ctx.drawImage(canvas, pad, pad);
+    saveDataUrl(out.toDataURL('image/png'));
+  } else if (img && img.src) {
+    if (img.src.startsWith('data:')) {
+      saveDataUrl(img.src);
+    } else {
+      // Fallback jika QR berasal dari api.qrserver.com
+      window.open(img.src, '_blank');
+    }
+  }
+}
+
 function showPaymentModal(order) {
   $('payQueueNo').textContent = order.Nomor_Antrian;
   $('payInfoText').textContent = `Total: ${rp(order.Total_Bayar)} (${order.Metode_Bayar}) • ${order.Tipe_Order}`;
@@ -353,17 +388,35 @@ function showPaymentModal(order) {
     const dyn = makeDynamicQRIS(state.pengaturan.String_QRIS_Statis, order.Total_Bayar);
     $('qrisBox').innerHTML = '';
     $('qrisBox').classList.remove('hidden');
+
     if (dyn) {
+      const qrWrap = document.createElement('div');
+      qrWrap.style.cssText = 'display:inline-block;background:#fff;padding:12px;border-radius:12px;';
+      $('qrisBox').appendChild(qrWrap);
+
       try {
-        new QRCode($('qrisBox'), {
+        new QRCode(qrWrap, {
           text: dyn,
           width: 220,
           height: 220,
           correctLevel: QRCode.CorrectLevel.M
         });
       } catch (err) {
-        $('qrisBox').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(dyn)}" alt="QRIS Dinamis" style="width:220px;height:220px;" />`;
+        qrWrap.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(dyn)}" alt="QRIS Dinamis" style="width:220px;height:220px;" />`;
       }
+
+      const btnDl = document.createElement('button');
+      btnDl.type = 'button';
+      btnDl.textContent = 'Download QRIS';
+      btnDl.style.cssText = 'display:block;width:100%;margin-top:12px;padding:10px 14px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;';
+      btnDl.onclick = () => downloadQrisImage(`QRIS-${order.Nomor_Antrian}.png`);
+      $('qrisBox').appendChild(btnDl);
+
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.style.cssText = 'font-size:12px;margin-top:8px;';
+      note.textContent = 'Simpan gambar QRIS lalu upload dari galeri di aplikasi m-banking / e-wallet.';
+      $('qrisBox').appendChild(note);
     } else {
       $('qrisBox').innerHTML = `<p class="muted">Scan QRIS di meja kasir sejumlah <strong>${rp(order.Total_Bayar)}</strong>.<br>(Admin belum mengisi String QRIS Statis di Pengaturan.)</p>`;
     }
