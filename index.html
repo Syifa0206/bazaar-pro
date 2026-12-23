@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#D92632" />
+  <title>Bazaar Pro — Self-Order & Kasir</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">BP</div>
+        <div>
+          <h1 id="hdrNamaToko">Bazaar Pro</h1>
+          <p id="hdrTagline">Pesan Cepat Tanpa Antri!</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="status-pill"><span class="dot"></span> BUKA</span>
+        <button id="btnRoleToggle" class="btn-icon" title="Login Kasir / Admin">🔐</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" id="navTabs">
+      <button class="tab-btn active" data-view="order">Order</button>
+      <button class="tab-btn" data-view="nota">Nota Digital</button>
+      <button class="tab-btn role-kasir hidden" data-view="kasir">Kasir</button>
+      <button class="tab-btn role-admin hidden" data-view="produk">Produk</button>
+      <button class="tab-btn role-admin hidden" data-view="pelanggan">Pelanggan</button>
+      <button class="tab-btn role-admin hidden" data-view="laporan">Laporan & AI</button>
+      <button class="tab-btn role-admin hidden" data-view="pengaturan">Pengaturan</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: SELF-ORDER PELANGGAN -->
+    <section id="view-order" class="view active">
+      <div class="hero-banner" id="heroBanner">
+        <div class="hero-content">
+          <span class="hero-badge">SELF-ORDER QR</span>
+          <h2 id="heroTitle">Selamat Datang di Booth!</h2>
+          <p id="heroSubtitle">Pilih menu favorit, bayar QRIS/Transfer/Cash, lalu pantau nomor antrianmu langsung dari HP.</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="searchMenu" class="input" placeholder="Cari menu..." />
+        <div id="categoryChips" class="chips"></div>
+      </div>
+
+      <div id="menuGrid" class="menu-grid"></div>
+    </section>
+
+    <!-- VIEW 2: NOTA DIGITAL & PANTAU ANTRIAN -->
+    <section id="view-nota" class="view">
+      <div class="card">
+        <div class="row-between">
+          <h3>Cek Nota Digital</h3>
+          <button id="btnRefreshNota" class="btn btn-sm btn-outline">↻ Refresh</button>
+        </div>
+        <div class="row-gap mt-2">
+          <input type="text" id="inputCariNota" class="input" placeholder="Masukkan ID Order (contoh: ORD-...)" />
+          <button id="btnCariNota" class="btn btn-primary">Cari</button>
+        </div>
+      </div>
+
+      <div id="notaContainer" class="mt-3"></div>
+    </section>
+
+    <!-- VIEW 3: KASIR & ANTRIAN -->
+    <section id="view-kasir" class="view">
+      <div class="row-between mb-2">
+        <h2>Kasir & Antrian</h2>
+        <div class="row-gap">
+          <button id="btnRefreshKasir" class="btn btn-sm btn-outline">↻ Refresh</button>
+          <button id="btnLogout" class="btn btn-sm btn-ghost">Keluar</button>
+        </div>
+      </div>
+
+      <div class="chips mb-2" id="kasirFilter">
+        <button class="chip active" data-filter="Menunggu">Menunggu Bayar</button>
+        <button class="chip" data-filter="Diproses">Diproses</button>
+        <button class="chip" data-filter="Siap">Siap Diambil</button>
+        <button class="chip" data-filter="Selesai">Selesai</button>
+      </div>
+
+      <div id="kasirActiveCall" class="call-banner hidden"></div>
+      <div id="kasirOrdersList" class="stack"></div>
+    </section>
+
+    <!-- VIEW 4: PRODUK (ADMIN) -->
+    <section id="view-produk" class="view">
+      <div class="row-between mb-2">
+        <h2>Kelola Produk</h2>
+        <button id="btnTambahProduk" class="btn btn-primary btn-sm">+ Tambah Menu</button>
+      </div>
+      <div id="adminProdukList" class="stack"></div>
+    </section>
+
+    <!-- VIEW 5: PELANGGAN (ADMIN) -->
+    <section id="view-pelanggan" class="view">
+      <div class="row-between mb-2">
+        <h2>Database Pelanggan</h2>
+        <button id="btnExportPelanggan" class="btn btn-outline btn-sm">Export CSV</button>
+      </div>
+      <input type="search" id="searchPelanggan" class="input mb-2" placeholder="Cari nama atau nomor WA..." />
+      <div class="card table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>No. WA</th>
+              <th>Order</th>
+              <th>Total Belanja</th>
+            </tr>
+          </thead>
+          <tbody id="pelangganTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 6: LAPORAN & AI (ADMIN) -->
+    <section id="view-laporan" class="view">
+      <div class="row-between mb-2">
+        <h2>Laporan & Tanya AI</h2>
+        <div class="row-gap">
+          <button id="btnRefreshLaporan" class="btn btn-outline btn-sm">↻</button>
+          <button id="btnExportLaporan" class="btn btn-outline btn-sm">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid mb-3">
+        <div class="kpi-card"><span>Omzet Hari Ini</span><strong id="kpiHariIni">Rp 0</strong></div>
+        <div class="kpi-card"><span>Omzet Total</span><strong id="kpiTotal">Rp 0</strong></div>
+        <div class="kpi-card"><span>Transaksi Lunas</span><strong id="kpiTrx">0</strong></div>
+      </div>
+
+      <div class="card mb-3">
+        <h3>Menu Terlaris</h3>
+        <canvas id="chartMenu" height="180"></canvas>
+      </div>
+
+      <div class="card mb-3">
+        <h3>Komposisi Metode Bayar</h3>
+        <canvas id="chartMetode" height="160"></canvas>
+      </div>
+
+      <div class="card">
+        <h3>Tanya AI Bisnis</h3>
+        <div class="chips mt-2 mb-2">
+          <button class="chip ai-quick" data-q="Menu apa yang paling laris?">Menu paling laris?</button>
+          <button class="chip ai-quick" data-q="Siapa pelanggan paling loyal?">Pelanggan loyal?</button>
+          <button class="chip ai-quick" data-q="Berikan saran stok dan promo untuk bazar berikutnya">Saran stok?</button>
+        </div>
+        <div id="aiAnswerBox" class="ai-box mb-2">Tanyakan performa jualanmu di bawah ini...</div>
+        <div class="row-gap">
+          <input type="text" id="aiQuestionInput" class="input" placeholder="Tulis pertanyaan..." />
+          <button id="btnAskAI" class="btn btn-primary">Tanya</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: PENGATURAN (ADMIN) -->
+    <section id="view-pengaturan" class="view">
+      <h2 class="mb-2">Pengaturan Toko</h2>
+      <form id="formPengaturan" class="card stack">
+        <label>Nama Toko<input type="text" name="Nama_Toko" class="input" required /></label>
+        <label>Alamat Singkat<input type="text" name="Alamat_Singkat" class="input" /></label>
+        <label>Tagline<input type="text" name="Tagline" class="input" /></label>
+        <label>String QRIS Statis (Opsional untuk QRIS Dinamis)<textarea name="String_QRIS_Statis" class="input" rows="3" placeholder="000201010211..."></textarea></label>
+        <label>Info Rekening Transfer<input type="text" name="Info_Rekening" class="input" /></label>
+        <div class="grid-2">
+          <label>PIN Kasir Baru<input type="password" name="PIN_Kasir" class="input" placeholder="Biarkan kosong jika tetap" /></label>
+          <label>PIN Admin Baru<input type="password" name="PIN_Admin" class="input" placeholder="Biarkan kosong jika tetap" /></label>
+        </div>
+        <label>Mode Pengiriman Nota WA
+          <select name="Mode_WA" class="input">
+            <option value="Manual_1Klik">Manual 1-Klik (Gratis Rp0)</option>
+            <option value="Otomatis_API">Otomatis WA Gateway (Fonnte)</option>
+          </select>
+        </label>
+        <label>Token WA Gateway Fonnte (Opsional, disimpan aman di GAS)<input type="password" name="WA_TOKEN" class="input" placeholder="Isi hanya jika ingin ganti/tambah" /></label>
+        <label>Gemini API Key (Opsional, disimpan aman di GAS)<input type="password" name="GEMINI_API_KEY" class="input" placeholder="Isi hanya jika ingin ganti/tambah" /></label>
+        <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- FLOATING CART BAR -->
+  <div id="cartBar" class="cart-bar hidden">
+    <div>
+      <strong id="cartBarCount">0 item</strong>
+      <span id="cartBarTotal">Rp 0</span>
+    </div>
+    <button id="btnOpenCheckout" class="btn btn-white">Checkout →</button>
+  </div>
+
+  <!-- MODAL CHECKOUT -->
+  <div id="modalCheckout" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="row-between mb-2">
+        <h3>Checkout Pesanan</h3>
+        <button class="btn-icon" data-close="modalCheckout">✕</button>
+      </div>
+      <div id="checkoutItems" class="stack mb-2"></div>
+      <div class="total-row mb-3">
+        <span>Total Bayar</span>
+        <strong id="checkoutTotal">Rp 0</strong>
+      </div>
+
+      <form id="formCheckout" class="stack">
+        <div class="toggle-group">
+          <label><input type="radio" name="tipeOrder" value="Makan di Tempat" checked /><span>Makan di Tempat</span></label>
+          <label><input type="radio" name="tipeOrder" value="Bungkus" /><span>Bungkus / Take Away</span></label>
+        </div>
+        <input type="text" name="nama" class="input" placeholder="Nama Pemesan (wajib)" required />
+        <input type="tel" name="wa" class="input" placeholder="No. WhatsApp (contoh: 081234567890)" required />
+        <input type="text" name="catatan" class="input" placeholder="Catatan pesanan (opsional)" />
+        <label>Metode Pembayaran
+          <select name="metodeBayar" class="input">
+            <option value="QRIS">QRIS Dinamis</option>
+            <option value="Transfer">Transfer Bank</option>
+            <option value="Cash">Cash / Tunai di Kasir</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-lg">Kirim Pesanan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PEMBAYARAN QRIS / TRANSFER / SUKSES -->
+  <div id="modalPayment" class="modal hidden">
+    <div class="modal-sheet center-text">
+      <div class="row-between mb-2">
+        <h3>Pembayaran Pesanan</h3>
+        <button class="btn-icon" data-close="modalPayment">✕</button>
+      </div>
+      <div class="queue-badge" id="payQueueNo">A-001</div>
+      <p id="payInfoText" class="muted mb-2"></p>
+      <div id="qrisBox" class="qris-box hidden"></div>
+      <div id="transferBox" class="card mb-2 hidden"></div>
+      <div class="stack mt-2">
+        <button id="btnLihatNotaSetelahOrder" class="btn btn-primary">Lihat Nota Digital & Antrian</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN PIN -->
+  <div id="modalLogin" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="row-between mb-2">
+        <h3>Login Kasir / Admin</h3>
+        <button class="btn-icon" data-close="modalLogin">✕</button>
+      </div>
+      <form id="formLogin" class="stack">
+        <input type="password" id="inputPin" class="input center-text" inputmode="numeric" placeholder="Masukkan PIN" required />
+        <button type="submit" class="btn btn-primary">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL FORM PRODUK -->
+  <div id="modalProduk" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="row-between mb-2">
+        <h3 id="modalProdukTitle">Tambah Menu</h3>
+        <button class="btn-icon" data-close="modalProduk">✕</button>
+      </div>
+      <form id="formProduk" class="stack">
+        <input type="hidden" name="ID_Produk" />
+        <input type="text" name="Nama_Menu" class="input" placeholder="Nama Menu" required />
+        <input type="text" name="Kategori" class="input" placeholder="Kategori (Kari / Manis / Minuman)" required />
+        <input type="number" name="Harga" class="input" placeholder="Harga (Rp)" required />
+        <select name="Status_Stok" class="input">
+          <option value="Tersedia">Tersedia</option>
+          <option value="Habis">Habis</option>
+        </select>
+        <input type="url" name="Foto_URL" class="input" placeholder="URL Foto (atau ./images/nama.webp)" />
+        <button type="submit" class="btn btn-primary">Simpan Menu</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

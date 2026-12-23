@@ -1,0 +1,42 @@
+============================================================
+BAZAAR PRO (PWA) - PANDUAN SINGKAT & PENGINGAT SETUP
+============================================================
+
+1. STRUKTUR FOLDER SIAP PAKAI
+bazaar-pro/
+├── index.html          (Tampilan utama web app)
+├── style.css           (Desain merah-putih mobile-first)
+├── app.js              (Logika frontend - sudah terhubung ke API /exec)
+├── manifest.json       (Konfigurasi PWA install ke HP)
+├── sw.js               (Service Worker untuk caching)
+├── tutorial.txt        (Panduan ini)
+├── images/
+│   ├── icon-192.png    (Ikon PWA 192x192 px)
+│   └── icon-512.png    (Ikon PWA 512x512 px)
+└── backend/
+    └── README.txt      (Catatan backend Google Apps Script)
+
+2. PIN DEFAULT
+- PIN Kasir : 1234
+- PIN Admin : 9999
+(Bisa diganti di tab Pengaturan setelah login Admin)
+
+3. URL BACKEND (GOOGLE APPS SCRIPT)
+URL API sudah otomatis terpasang di bagian atas file app.js:
+https://script.google.com/macros/s/AKfycbwiuh0wVAjd9wv8zuTPx4t4NHFqaOBpV_fPBhP25-UnGd_G7Goh9HjjvYp4JxMut-c/exec
+
+Jika nanti membuat KLIEN BARU:
+- Buat Google Spreadsheet baru + tempel Kode.gs + jalankan setupSpreadsheet()
+- Deploy Web App (Jalankan sebagai: Saya, Akses: Siapa saja)
+- Salin URL /exec baru -> ganti nilai API_URL di baris 1 file app.js
+
+4. GANTI FOTO MENU & QRIS
+- Foto menu asli: simpan di folder images/ (format .jpg/.webp, rasio 1:1, <150 KB), lalu isi kolom Foto_URL di Google Sheets tab Produk (misal: ./images/canai-telor.jpg).
+- QRIS Dinamis: scan gambar QRIS statis toko dengan QR Scanner teks -> salin string (000201...) -> tempel di menu Pengaturan Toko -> Simpan Pengaturan.
+
+5. ONLINE-KAN KE GITHUB PAGES (GRATIS)
+1. Buat repository baru di GitHub (misal: bazaar-pro).
+2. Upload seluruh isi folder bazaar-pro/ (index.html berada di root repo).
+3. Buka Settings -> Pages -> Source: Deploy from a branch (main / root) -> Save.
+4. Tunggu ~1 menit -> link https://username.github.io/bazaar-pro/ aktif!
+   Buka di Chrome HP -> menu titik tiga -> Tambahkan ke Layar Utama (Install PWA).
