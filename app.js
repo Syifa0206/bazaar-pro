@@ -354,7 +354,16 @@ function showPaymentModal(order) {
     $('qrisBox').innerHTML = '';
     $('qrisBox').classList.remove('hidden');
     if (dyn) {
-      new QRCode($('qrisBox'), { text: dyn, width: 200, height: 200 });
+      try {
+        new QRCode($('qrisBox'), {
+          text: dyn,
+          width: 220,
+          height: 220,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (err) {
+        $('qrisBox').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(dyn)}" alt="QRIS Dinamis" style="width:220px;height:220px;" />`;
+      }
     } else {
       $('qrisBox').innerHTML = `<p class="muted">Scan QRIS di meja kasir sejumlah <strong>${rp(order.Total_Bayar)}</strong>.<br>(Admin belum mengisi String QRIS Statis di Pengaturan.)</p>`;
     }
