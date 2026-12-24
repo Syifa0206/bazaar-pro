@@ -196,6 +196,8 @@ function applySettingsHeader() {
     $('heroTitle').textContent = s.Nama_Toko;
   }
   if (s.Tagline) $('hdrTagline').textContent = s.Tagline;
+  if (s.Hero_Badge && $('heroBadge')) $('heroBadge').textContent = s.Hero_Badge;
+  if (s.Hero_Subtitle && $('heroSubtitle')) $('heroSubtitle').textContent = s.Hero_Subtitle;
 }
 
 /** ============================================================
@@ -684,7 +686,7 @@ async function askAI() {
 
 function fillPengaturanForm() {
   const f = $('formPengaturan');
-  ['Nama_Toko', 'Alamat_Singkat', 'Tagline', 'String_QRIS_Statis', 'Info_Rekening', 'Mode_WA'].forEach((k) => {
+  ['Nama_Toko', 'Alamat_Singkat', 'Tagline', 'Hero_Badge', 'Hero_Subtitle', 'String_QRIS_Statis', 'Info_Rekening', 'Mode_WA'].forEach((k) => {
     if (f.elements[k]) f.elements[k].value = state.pengaturan[k] || '';
   });
 }
