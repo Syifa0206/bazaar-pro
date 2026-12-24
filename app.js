@@ -387,6 +387,7 @@ function showPaymentModal(order) {
   if (order.Metode_Bayar === 'QRIS') {
     const dyn = makeDynamicQRIS(state.pengaturan.String_QRIS_Statis, order.Total_Bayar);
     $('qrisBox').innerHTML = '';
+    $('qrisBox').style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;';
     $('qrisBox').classList.remove('hidden');
 
     if (dyn) {
@@ -408,13 +409,13 @@ function showPaymentModal(order) {
       const btnDl = document.createElement('button');
       btnDl.type = 'button';
       btnDl.textContent = 'Download QRIS';
-      btnDl.style.cssText = 'display:block;width:100%;margin-top:12px;padding:10px 14px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;';
+      btnDl.style.cssText = 'display:block;width:100%;max-width:244px;margin-top:4px;padding:12px 16px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-size:14px;font-weight:600;cursor:pointer;';
       btnDl.onclick = () => downloadQrisImage(`QRIS-${order.Nomor_Antrian}.png`);
       $('qrisBox').appendChild(btnDl);
 
       const note = document.createElement('p');
       note.className = 'muted';
-      note.style.cssText = 'font-size:12px;margin-top:8px;';
+      note.style.cssText = 'font-size:12px;margin:0;max-width:244px;line-height:1.4;';
       note.textContent = 'Simpan gambar QRIS lalu upload dari galeri di aplikasi m-banking / e-wallet.';
       $('qrisBox').appendChild(note);
     } else {
