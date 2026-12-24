@@ -1,9 +1,9 @@
-const CACHE_NAME = 'bazaar-pro-pwa-v5';
+const CACHE_NAME = 'bazaar-pro-pwa-v6';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './app.js?v=5',
+  './style.css?v=5',
+  './app.js?v=6',
   './manifest.json'
 ];
 
@@ -25,13 +25,18 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  // Jangan cache request ke Google Apps Script
   if (url.includes('script.google.com') || url.includes('script.googleusercontent.com')) {
     return;
   }
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).catch(() => caches.match('./index.html'));
-    })
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && event.request.method === 'GET') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
   );
 });
