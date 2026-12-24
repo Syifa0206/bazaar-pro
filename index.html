@@ -1,3 +1,5 @@
+index.html
+100%
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,7 +10,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=5" />
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
@@ -25,19 +27,21 @@
       </div>
       <div class="header-actions">
         <span class="status-pill"><span class="dot"></span> BUKA</span>
-        <button id="btnRoleToggle" class="btn-icon" title="Login Kasir / Admin">🔐</button>
+        <button id="btnRoleToggle" class="btn-staff" title="Login Kasir / Admin">Login Staf</button>
       </div>
     </div>
 
-    <nav class="nav-tabs" id="navTabs">
-      <button class="tab-btn active" data-view="order">Order</button>
-      <button class="tab-btn" data-view="nota">Nota Digital</button>
-      <button class="tab-btn role-kasir hidden" data-view="kasir">Kasir</button>
-      <button class="tab-btn role-admin hidden" data-view="produk">Produk</button>
-      <button class="tab-btn role-admin hidden" data-view="pelanggan">Pelanggan</button>
-      <button class="tab-btn role-admin hidden" data-view="laporan">Laporan & AI</button>
-      <button class="tab-btn role-admin hidden" data-view="pengaturan">Pengaturan</button>
-    </nav>
+    <div class="nav-bar-wrap">
+      <nav class="nav-tabs" id="navTabs">
+        <button class="tab-btn active" data-view="order">Self-Order</button>
+        <button class="tab-btn" data-view="nota">Nota Digital</button>
+        <button class="tab-btn role-kasir hidden" data-view="kasir">Kasir & Antrian</button>
+        <button class="tab-btn role-admin hidden" data-view="produk">Produk</button>
+        <button class="tab-btn role-admin hidden" data-view="pelanggan">Pelanggan</button>
+        <button class="tab-btn role-admin hidden" data-view="laporan">Laporan & AI</button>
+        <button class="tab-btn role-admin hidden" data-view="pengaturan">Pengaturan</button>
+      </nav>
+    </div>
   </header>
 
   <main class="container">
@@ -45,14 +49,18 @@
     <section id="view-order" class="view active">
       <div class="hero-banner" id="heroBanner">
         <div class="hero-content">
-          <span class="hero-badge">SELF-ORDER QR</span>
+          <span class="hero-badge">SELF-ORDER QR • TANPA ANTRI</span>
           <h2 id="heroTitle">Selamat Datang di Booth!</h2>
-          <p id="heroSubtitle">Pilih menu favorit, bayar QRIS/Transfer/Cash, lalu pantau nomor antrianmu langsung dari HP.</p>
+          <p id="heroSubtitle">Pilih menu favorit, bayar QRIS / Transfer / Cash, lalu pantau nomor antrianmu langsung dari HP.</p>
+        </div>
+        <div class="hero-status-card">
+          <span>Status Booth</span>
+          <strong>BUKA</strong>
         </div>
       </div>
 
       <div class="toolbar">
-        <input type="search" id="searchMenu" class="input" placeholder="Cari menu..." />
+        <input type="search" id="searchMenu" class="input" placeholder="Cari menu favoritmu..." />
         <div id="categoryChips" class="chips"></div>
       </div>
 
@@ -143,14 +151,16 @@
         <div class="kpi-card"><span>Transaksi Lunas</span><strong id="kpiTrx">0</strong></div>
       </div>
 
-      <div class="card mb-3">
-        <h3>Menu Terlaris</h3>
-        <canvas id="chartMenu" height="180"></canvas>
-      </div>
+      <div class="grid-2 mb-3">
+        <div class="card">
+          <h3>Menu Terlaris</h3>
+          <canvas id="chartMenu" height="180"></canvas>
+        </div>
 
-      <div class="card mb-3">
-        <h3>Komposisi Metode Bayar</h3>
-        <canvas id="chartMetode" height="160"></canvas>
+        <div class="card">
+          <h3>Komposisi Metode Bayar</h3>
+          <canvas id="chartMetode" height="180"></canvas>
+        </div>
       </div>
 
       <div class="card">
@@ -290,6 +300,7 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
+Menampilkan index.html.
