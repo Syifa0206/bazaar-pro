@@ -49,7 +49,7 @@ index.html
     <section id="view-order" class="view active">
       <div class="hero-banner" id="heroBanner">
         <div class="hero-content">
-          <span class="hero-badge">SELF-ORDER QR • TANPA ANTRI</span>
+          <span class="hero-badge" id="heroBadge">SELF-ORDER QR • TANPA ANTRI</span>
           <h2 id="heroTitle">Selamat Datang di Booth!</h2>
           <p id="heroSubtitle">Pilih menu favorit, bayar QRIS / Transfer / Cash, lalu pantau nomor antrianmu langsung dari HP.</p>
         </div>
@@ -185,6 +185,8 @@ index.html
         <label>Nama Toko<input type="text" name="Nama_Toko" class="input" required /></label>
         <label>Alamat Singkat<input type="text" name="Alamat_Singkat" class="input" /></label>
         <label>Tagline<input type="text" name="Tagline" class="input" /></label>
+        <label>Badge Banner (Teks Kecil Atas)<input type="text" name="Hero_Badge" class="input" placeholder="SELF-ORDER QR • TANPA ANTRI" /></label>
+        <label>Subjudul Banner<textarea name="Hero_Subtitle" class="input" rows="2" placeholder="Pilih menu favorit, bayar QRIS / Transfer / Cash, lalu pantau nomor antrianmu langsung dari HP."></textarea></label>
         <label>String QRIS Statis (Opsional untuk QRIS Dinamis)<textarea name="String_QRIS_Statis" class="input" rows="3" placeholder="000201010211..."></textarea></label>
         <label>Info Rekening Transfer<input type="text" name="Info_Rekening" class="input" /></label>
         <div class="grid-2">
@@ -300,7 +302,7 @@ index.html
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
 Menampilkan index.html.
