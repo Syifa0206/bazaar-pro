@@ -650,6 +650,11 @@
             <i data-lucide="message-square" class="w-4 h-4"></i> WHATSAPP & KUNCI RAHASIA
           </div>
           <div>
+            <label class="text-[11px] font-semibold text-slate-600">No. WhatsApp Kasir</label>
+            <input id="setNoWaKasir" type="tel" placeholder="Contoh: 081234567890" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+            <p class="text-[10px] text-slate-400 mt-1">Tujuan tombol "Kirim Bukti Bayar ke WA Kasir".</p>
+          </div>
+          <div>
             <label class="text-[11px] font-semibold text-slate-600">Mode Kirim Nota WA</label>
             <select id="setModeWA" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30">
               <option value="Manual_1Klik">Mode Bawaan: Gratis 1-Klik WA</option>
@@ -922,6 +927,12 @@
     const rp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     const getProdDesc = (p) => String(p?.Subjudul || p?.Sub_Judul || p?.Subjudul_Produk || p?.Deskripsi || p?.Deskripsi_Menu || p?.Keterangan || p?.subtitle || p?.deskripsi || '').trim();
+    const normalizeWA = (raw) => {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (digits.startsWith('8')) digits = '62' + digits;
+      return digits;
+    };
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -1320,8 +1331,12 @@
     function sendProofWA() {
       const o = state.activeOrder;
       if (!o) return;
-      const msg = `Halo kak, saya sudah bayar pesanan *${o.Nomor_Antrian}* (${o.ID_Order}) a/n *${o.Nama_Pemesan}* sebesar *${rp(o.Total_Bayar)}* via ${o.Metode_Bayar}. Berikut bukti bayarnya.`;
-      window.open(`https://wa.me/${o.No_WA}?text=${encodeURIComponent(msg)}`, '_blank');
+      const kasirWA = normalizeWA(state.settings.No_WA_Kasir || state.settings.WA_Kasir || state.settings.No_WA_Toko || '');
+      if (!kasirWA || kasirWA.length < 10) {
+        return toast('Nomor WA Kasir belum diatur di menu Pengaturan.');
+      }
+      const msg = `Halo kak kasir, saya sudah bayar pesanan *${o.Nomor_Antrian}* (${o.ID_Order}) a/n *${o.Nama_Pemesan}* sebesar *${rp(o.Total_Bayar)}* via ${o.Metode_Bayar}. Berikut bukti bayarnya.`;
+      window.open(`https://wa.me/${kasirWA}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     async function submitOrder() {
@@ -1767,6 +1782,7 @@
       document.getElementById('setHeroSubtitle').value = s.Hero_Subtitle || '';
       document.getElementById('setRekening').value = s.Info_Rekening || '';
       document.getElementById('setQris').value = s.String_QRIS_Statis || '';
+      document.getElementById('setNoWaKasir').value = s.No_WA_Kasir || s.WA_Kasir || '';
       document.getElementById('setModeWA').value = s.Mode_WA || 'Manual_1Klik';
     }
     async function saveSettings() {
@@ -1778,6 +1794,7 @@
         Hero_Subtitle: document.getElementById('setHeroSubtitle').value.trim(),
         Info_Rekening: document.getElementById('setRekening').value.trim(),
         String_QRIS_Statis: document.getElementById('setQris').value.trim(),
+        No_WA_Kasir: normalizeWA(document.getElementById('setNoWaKasir').value.trim()),
         Mode_WA: document.getElementById('setModeWA').value,
         GEMINI_API_KEY: document.getElementById('setGeminiKey').value.trim(),
         WA_TOKEN: document.getElementById('setWaToken').value.trim(),
