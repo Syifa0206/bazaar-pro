@@ -1668,16 +1668,25 @@
       document.getElementById('shiftPaidCount').textContent = `${paidToday.length} order lunas`;
       document.getElementById('shiftOrderCount').textContent = `${todayOrders.length} Order`;
 
-      document.getElementById('cntAktif').textContent = state.orders.filter(o => o.Status_Pesanan !== 'Selesai').length;
-      document.getElementById('cntMenunggu').textContent = state.orders.filter(o => o.Status_Bayar === 'Menunggu').length;
-      document.getElementById('cntDiproses').textContent = state.orders.filter(o => o.Status_Pesanan === 'Diproses').length;
-      document.getElementById('cntSiap').textContent = state.orders.filter(o => o.Status_Pesanan === 'Siap').length;
-      document.getElementById('cntSelesai').textContent = state.orders.filter(o => o.Status_Pesanan === 'Selesai').length;
+      const isPaidOrder = (o) => String(o.Status_Bayar || '').toLowerCase() === 'lunas';
+      const isDoneOrder = (o) => String(o.Status_Pesanan || '').toLowerCase() === 'selesai';
+      const isReadyOrder = (o) => String(o.Status_Pesanan || '').toLowerCase() === 'siap';
+      const isWaitingPay = (o) => !isPaidOrder(o) && !isDoneOrder(o);
+      const isProcessing = (o) => isPaidOrder(o) && !isReadyOrder(o) && !isDoneOrder(o);
+
+      document.getElementById('cntAktif').textContent = state.orders.filter(o => !isDoneOrder(o)).length;
+      document.getElementById('cntMenunggu').textContent = state.orders.filter(isWaitingPay).length;
+      document.getElementById('cntDiproses').textContent = state.orders.filter(isProcessing).length;
+      document.getElementById('cntSiap').textContent = state.orders.filter(isReadyOrder).length;
+      document.getElementById('cntSelesai').textContent = state.orders.filter(isDoneOrder).length;
 
       const list = state.orders.filter(o => {
-        if (state.orderFilter === 'Aktif') return o.Status_Pesanan !== 'Selesai';
-        if (state.orderFilter === 'Menunggu') return o.Status_Bayar === 'Menunggu';
-        return o.Status_Pesanan === state.orderFilter;
+        if (state.orderFilter === 'Aktif') return !isDoneOrder(o);
+        if (state.orderFilter === 'Menunggu') return isWaitingPay(o);
+        if (state.orderFilter === 'Diproses') return isProcessing(o);
+        if (state.orderFilter === 'Siap') return isReadyOrder(o);
+        if (state.orderFilter === 'Selesai') return isDoneOrder(o);
+        return true;
       });
 
       const grid = document.getElementById('ordersGrid');
@@ -1706,11 +1715,21 @@
               <span>Total</span><span class="text-brand-600">${rp(o.Total_Bayar)}</span>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="updateOrder('${o.ID_Order}', { Status_Bayar: 'Lunas' })" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">✓ Lunas</button>
-              <button onclick="readyAndCall('${o.ID_Order}')" class="px-2.5 py-1 rounded-full bg-brand-600 text-white text-[10px] font-bold hover:bg-brand-700">Siap & Panggil</button>
-              <button onclick="callOrder('${o.ID_Order}')" class="px-2.5 py-1 rounded-full border border-rose-200 text-brand-600 text-[10px] font-bold hover:bg-rose-50">Panggil</button>
-              <button onclick='printThermalReceiptById("${o.ID_Order}")' class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold hover:bg-slate-200">Struk</button>
-              <button onclick='sendWAFromCashier("${o.ID_Order}")' class="px-2.5 py-1 rounded-full border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-50">WA Nota</button>
+              ${isWaitingPay(o) ? `
+                <button onclick="updateOrder('${o.ID_Order}', { Status_Bayar: 'Lunas', Status_Pesanan: 'Diproses' })" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">✓ Lunas & Proses</button>
+              ` : isProcessing(o) ? `
+                <button onclick="readyAndCall('${o.ID_Order}')" class="px-3 py-1 rounded-full bg-brand-600 text-white text-[10px] font-bold hover:bg-brand-700">Siap & Panggil</button>
+                <button onclick='printThermalReceiptById("${o.ID_Order}")' class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold hover:bg-slate-200">Struk</button>
+                <button onclick='sendWAFromCashier("${o.ID_Order}")' class="px-2.5 py-1 rounded-full border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-50">WA Nota</button>
+              ` : isReadyOrder(o) ? `
+                <button onclick="callOrder('${o.ID_Order}')" class="px-2.5 py-1 rounded-full border border-rose-200 text-brand-600 text-[10px] font-bold hover:bg-rose-50">Panggil</button>
+                <button onclick="updateOrder('${o.ID_Order}', { Status_Pesanan: 'Selesai' })" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">✓ Selesai</button>
+                <button onclick='printThermalReceiptById("${o.ID_Order}")' class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold hover:bg-slate-200">Struk</button>
+                <button onclick='sendWAFromCashier("${o.ID_Order}")' class="px-2.5 py-1 rounded-full border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-50">WA Nota</button>
+              ` : `
+                <button onclick='printThermalReceiptById("${o.ID_Order}")' class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold hover:bg-slate-200">Struk</button>
+                <button onclick='sendWAFromCashier("${o.ID_Order}")' class="px-2.5 py-1 rounded-full border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-50">WA Nota</button>
+              `}
             </div>
           </div>
         `;
