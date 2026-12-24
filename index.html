@@ -1446,7 +1446,7 @@
       box.classList.remove('hidden');
       document.getElementById('activeBannerQueue').textContent = o.Nomor_Antrian;
       document.getElementById('activeBannerPayStatus').textContent = isPaid ? 'Lunas' : (state.paymentClaimedOrderId === o.ID_Order ? 'Menunggu Konfirmasi Kasir' : 'Menunggu Pembayaran');
-      document.getElementById('activeBannerOrderStatus').textContent = o.Status_Pesanan;
+      document.getElementById('activeBannerOrderStatus').textContent = String(o.Status_Pesanan || '').toLowerCase() === 'selesai' ? 'Pesanan Telah Diterima' : o.Status_Pesanan;
       document.getElementById('activeBannerTotal').textContent = rp(o.Total_Bayar);
       const btn = document.getElementById('activeBannerBtn');
       if (btn) {
@@ -1503,9 +1503,19 @@
       document.getElementById('notaCustomerName').textContent = o.Nama_Pemesan;
       document.getElementById('notaCustomerWA').textContent = o.No_WA;
       document.getElementById('notaTipeBadge').innerHTML = `<i data-lucide="utensils" class="w-2.5 h-2.5"></i> ${esc(o.Tipe_Order)}`;
-      const isSiap = o.Status_Pesanan === 'Siap' || o.Status_Pesanan === 'Selesai';
-      document.getElementById('notaStageTitle').textContent = isSiap ? 'SIAP DIAMBIL' : 'SEDANG DISIAPKAN';
-      document.getElementById('progBar2').className = 'h-1.5 rounded-full mb-1.5 ' + (o.Status_Pesanan !== 'Menunggu' ? 'bg-white' : 'bg-white/40');
+      const statusOrderLower = String(o.Status_Pesanan || '').toLowerCase();
+      const isDoneOrderNota = statusOrderLower === 'selesai';
+      const isSiap = statusOrderLower === 'siap' || isDoneOrderNota;
+      const stageDescEl = document.getElementById('notaStageDesc');
+      document.getElementById('notaStageTitle').textContent = isDoneOrderNota ? 'PESANAN DITERIMA' : (isSiap ? 'SIAP DIAMBIL' : 'SEDANG DISIAPKAN');
+      if (isSiap) {
+        stageDescEl.textContent = '';
+        stageDescEl.classList.add('hidden');
+      } else {
+        stageDescEl.textContent = 'Estimasi 3 menit lagi';
+        stageDescEl.classList.remove('hidden');
+      }
+      document.getElementById('progBar2').className = 'h-1.5 rounded-full mb-1.5 ' + (statusOrderLower !== 'menunggu' ? 'bg-white' : 'bg-white/40');
       document.getElementById('progBar3').className = 'h-1.5 rounded-full mb-1.5 ' + (isSiap ? 'bg-white' : 'bg-white/40');
 
       const items = Array.isArray(o.Detail_Item) ? o.Detail_Item : [];
@@ -1718,7 +1728,8 @@
               ${isWaitingPay(o) ? `
                 <button onclick="updateOrder('${o.ID_Order}', { Status_Bayar: 'Lunas', Status_Pesanan: 'Diproses' })" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">✓ Lunas & Proses</button>
               ` : isProcessing(o) ? `
-                <button onclick="readyAndCall('${o.ID_Order}')" class="px-3 py-1 rounded-full bg-brand-600 text-white text-[10px] font-bold hover:bg-brand-700">Siap & Panggil</button>
+                <button onclick="updateOrder('${o.ID_Order}', { Status_Pesanan: 'Siap' })" class="px-3 py-1 rounded-full bg-brand-600 text-white text-[10px] font-bold hover:bg-brand-700">Siap</button>
+                <button onclick="callOrder('${o.ID_Order}')" class="px-2.5 py-1 rounded-full border border-rose-200 text-brand-600 text-[10px] font-bold hover:bg-rose-50">Panggil</button>
                 <button onclick='printThermalReceiptById("${o.ID_Order}")' class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold hover:bg-slate-200">Struk</button>
                 <button onclick='sendWAFromCashier("${o.ID_Order}")' class="px-2.5 py-1 rounded-full border border-emerald-200 text-emerald-700 text-[10px] font-bold hover:bg-emerald-50">WA Nota</button>
               ` : isReadyOrder(o) ? `
