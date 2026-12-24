@@ -1,9 +1,9 @@
-const CACHE_NAME = 'bazaar-pro-pwa-v3';
+const CACHE_NAME = 'bazaar-pro-pwa-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './style.css',
-  './app.js?v=3',
+  './app.js?v=4',
   './manifest.json'
 ];
 
