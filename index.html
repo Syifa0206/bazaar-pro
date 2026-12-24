@@ -801,6 +801,10 @@
         <div class="text-[10px] font-bold uppercase tracking-widest text-brand-600">LANGKAH 1: SELESAIKAN PEMBAYARAN</div>
         <div id="qrisQueueTitle" class="font-display text-3xl font-bold text-brand-600 mt-1">ANTRIAN A-001</div>
         <div class="text-xs text-slate-600 mt-0.5">Total Bayar: <strong id="qrisTotalText" class="text-slate-900">Rp 0</strong></div>
+        <div id="qrisPollStatus" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-700">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 pulse-dot"></span>
+          Menunggu konfirmasi kasir... (cek otomatis tiap 4 dtk)
+        </div>
       </div>
 
       <!-- QRIS Box -->
@@ -877,6 +881,19 @@
     </div>
   </div>
 
+  <!-- PAYMENT SUCCESS OVERLAY -->
+  <div id="paySuccessOverlay" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl view-enter">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
+        <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+      </div>
+      <div class="text-[10px] font-bold uppercase tracking-widest text-emerald-600">TERKONFIRMASI</div>
+      <h3 class="font-display text-2xl font-bold uppercase text-slate-900 mt-0.5">PEMBAYARAN BERHASIL!</h3>
+      <p id="paySuccessDesc" class="text-xs text-slate-500 mt-1.5">Pesanan Anda segera disiapkan. Mengarahkan ke nota digital...</p>
+      <div class="mt-4 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700" id="paySuccessMeta">ANTRIAN -</div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
@@ -897,6 +914,8 @@
       orderFilter: 'Menunggu',
       activeOrder: JSON.parse(localStorage.getItem('bp_active_order') || 'null'),
       lastCalledOrder: null,
+      pollTimer: null,
+      pollBusy: false,
       chart: null
     };
 
@@ -1215,13 +1234,75 @@
 
       document.getElementById('qrisModal').classList.remove('hidden');
       lucide.createIcons();
+      if (order.Status_Bayar !== 'Lunas') {
+        startPaymentPolling(order.ID_Order);
+      }
     }
 
-    function closeQrisModal() { document.getElementById('qrisModal').classList.add('hidden'); }
+    function closeQrisModal() {
+      stopPaymentPolling();
+      document.getElementById('qrisModal').classList.add('hidden');
+    }
 
     function finishPaymentToNota() {
       closeQrisModal();
       switchTab('nota');
+    }
+
+    function startPaymentPolling(orderId) {
+      stopPaymentPolling();
+      const statusEl = document.getElementById('qrisPollStatus');
+      if (statusEl) {
+        statusEl.className = 'inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-semibold text-amber-700';
+        statusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 pulse-dot"></span> Menunggu konfirmasi kasir... (cek otomatis tiap 4 dtk)';
+      }
+      state.pollTimer = setInterval(async () => {
+        if (state.pollBusy) return;
+        const modal = document.getElementById('qrisModal');
+        if (!modal || modal.classList.contains('hidden')) {
+          stopPaymentPolling();
+          return;
+        }
+        state.pollBusy = true;
+        try {
+          const res = await apiGet('getOrderById', { id: orderId });
+          if (res.ok && res.order) {
+            state.activeOrder = res.order;
+            localStorage.setItem('bp_active_order', JSON.stringify(res.order));
+            renderActiveBanner();
+            if (String(res.order.Status_Bayar || '').toLowerCase() === 'lunas') {
+              stopPaymentPolling();
+              handlePaymentConfirmed(res.order);
+            }
+          }
+        } catch (e) {
+          // Diamkan agar polling tetap lanjut di siklus berikutnya
+        } finally {
+          state.pollBusy = false;
+        }
+      }, 4000);
+    }
+
+    function stopPaymentPolling() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+      state.pollBusy = false;
+    }
+
+    function handlePaymentConfirmed(order) {
+      document.getElementById('qrisModal').classList.add('hidden');
+      const overlay = document.getElementById('paySuccessOverlay');
+      document.getElementById('paySuccessMeta').textContent = `ANTRIAN ${order.Nomor_Antrian} • ${rp(order.Total_Bayar)}`;
+      document.getElementById('paySuccessDesc').textContent = `Terima kasih, ${order.Nama_Pemesan}. Mengarahkan ke nota digital...`;
+      overlay.classList.remove('hidden');
+      lucide.createIcons();
+      toast('Pembayaran berhasil dikonfirmasi!');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        switchTab('nota');
+      }, 2200);
     }
 
     function downloadQrisImage() {
