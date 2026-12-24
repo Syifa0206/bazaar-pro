@@ -680,37 +680,145 @@
     </button>
   </div>
 
-  <!-- CART & CHECKOUT MODAL -->
+  <!-- CART & CHECKOUT MODAL (RINCIAN PESANAN) -->
   <div id="cartModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-display font-bold text-lg uppercase text-slate-900">KERANJANG & CHECKOUT</h3>
-        <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center hover:bg-slate-200">
+    <div class="bg-white w-full sm:max-w-[440px] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <div class="text-[10px] font-bold tracking-wider uppercase text-amber-700/80">
+            <span id="chkBoothLabel">BOOTH C-02</span> • <span id="chkStoreLabel">BAZAAR PRO</span>
+          </div>
+          <h3 class="font-display font-bold text-2xl uppercase text-slate-900 leading-tight mt-0.5">RINCIAN PESANAN</h3>
+        </div>
+        <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 hover-pop">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div id="cartItemsList" class="divide-y divide-slate-100 mb-4"></div>
+
+      <!-- Items List -->
+      <div id="cartItemsList" class="divide-y divide-slate-100 border-b border-slate-100 pb-2 mb-3"></div>
+
+      <!-- Total Bayar -->
+      <div class="flex items-center justify-between py-2 mb-3">
+        <span class="text-sm font-bold text-slate-900">Total Bayar</span>
+        <span id="chkTotalText" class="font-display text-2xl font-bold text-brand-600">Rp 0</span>
+      </div>
+
+      <!-- Form Inputs -->
       <div class="space-y-3">
-        <input id="chkNama" type="text" placeholder="Nama Pemesan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-        <input id="chkWA" type="tel" placeholder="No. WhatsApp (cth: 0812xxxx)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-        <div class="grid grid-cols-2 gap-2.5">
-          <select id="chkTipe" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs">
-            <option value="Makan di Tempat">Makan di Tempat</option>
-            <option value="Bungkus">Bungkus</option>
-          </select>
-          <select id="chkMetode" class="px-3 py-2.5 rounded-xl border border-slate-200 text-xs">
-            <option value="QRIS">QRIS</option>
-            <option value="Transfer">Transfer</option>
-            <option value="Cash">Cash</option>
-          </select>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Pemesan <span class="text-brand-600">*</span></label>
+          <input id="chkNama" type="text" placeholder="Contoh: Rina Kusuma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500" />
         </div>
-        <input id="chkCatatan" type="text" placeholder="Catatan tambahan (opsional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-          <span class="text-xs font-semibold text-slate-500">Total Pembayaran</span>
-          <span id="chkTotalText" class="font-display text-2xl font-bold text-brand-600">Rp 0</span>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">No. WhatsApp <span class="text-brand-600">*</span> (Untuk Nota Digital)</label>
+          <input id="chkWA" type="tel" placeholder="081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500" />
         </div>
-        <button id="submitOrderBtn" onclick="submitOrder()" class="w-full py-3 rounded-full bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 hover-pop">
-          Pesan Sekarang
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Catatan (Opsional)</label>
+          <input id="chkCatatan" type="text" placeholder="Mis: Es sedikit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500" />
+        </div>
+
+        <!-- Hidden selects synced with radio cards -->
+        <input type="hidden" id="chkTipe" value="Makan di Tempat" />
+        <input type="hidden" id="chkMetode" value="QRIS" />
+
+        <!-- Radio Cards: Tipe Pesanan -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" data-tipe="Makan di Tempat" onclick="selectTipeOrder('Makan di Tempat')" class="tipe-card flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 border-brand-600 bg-rose-50/40 text-left transition">
+            <span class="tipe-dot w-4 h-4 rounded-full border-2 border-brand-600 flex items-center justify-center shrink-0">
+              <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+            </span>
+            <span class="text-[11px] font-bold text-slate-800 inline-flex items-center gap-1">
+              <i data-lucide="utensils" class="w-3.5 h-3.5 text-sky-600"></i> Makan di Tempat
+            </span>
+          </button>
+          <button type="button" data-tipe="Bungkus" onclick="selectTipeOrder('Bungkus')" class="tipe-card flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-left transition">
+            <span class="tipe-dot w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0">
+              <span class="w-2 h-2 rounded-full bg-transparent"></span>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1">
+              <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-amber-600"></i> Bungkus / Take Away
+            </span>
+          </button>
+        </div>
+
+        <!-- Radio Cards: Metode Bayar -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-metode="QRIS" onclick="selectMetodeBayar('QRIS')" class="metode-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border-2 border-brand-600 bg-rose-50/40 transition">
+            <span class="metode-dot w-3.5 h-3.5 rounded-full border-2 border-brand-600 flex items-center justify-center shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-600"></span>
+            </span>
+            <span class="text-[11px] font-bold text-slate-800">QRIS</span>
+          </button>
+          <button type="button" data-metode="Transfer" onclick="selectMetodeBayar('Transfer')" class="metode-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border border-slate-200 bg-white transition">
+            <span class="metode-dot w-3.5 h-3.5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700">Transfer</span>
+          </button>
+          <button type="button" data-metode="Cash" onclick="selectMetodeBayar('Cash')" class="metode-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border border-slate-200 bg-white transition">
+            <span class="metode-dot w-3.5 h-3.5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-700">Cash</span>
+          </button>
+        </div>
+
+        <button id="submitOrderBtn" onclick="submitOrder()" class="w-full py-3.5 mt-1 rounded-full bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 hover-pop shadow-md shadow-rose-500/20">
+          Bayar & Dapatkan Nomor Antrian
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QRIS / PAYMENT MODAL (LANGKAH 1: SELESAIKAN PEMBAYARAN) -->
+  <div id="qrisModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <div class="text-[10px] font-bold tracking-wider uppercase text-amber-700/80">
+            <span id="qrisBoothLabel">BOOTH C-02</span> • <span id="qrisStoreLabel">BAZAAR PRO</span>
+          </div>
+          <h3 class="font-display font-bold text-2xl uppercase text-slate-900 leading-tight mt-0.5">RINCIAN PESANAN</h3>
+        </div>
+        <button onclick="closeQrisModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200 hover-pop">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="text-center py-2">
+        <div class="text-[10px] font-bold uppercase tracking-widest text-brand-600">LANGKAH 1: SELESAIKAN PEMBAYARAN</div>
+        <div id="qrisQueueTitle" class="font-display text-3xl font-bold text-brand-600 mt-1">ANTRIAN A-001</div>
+        <div class="text-xs text-slate-600 mt-0.5">Total Bayar: <strong id="qrisTotalText" class="text-slate-900">Rp 0</strong></div>
+      </div>
+
+      <!-- QRIS Box -->
+      <div id="qrisDynamicSection" class="mt-3 flex flex-col items-center">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500 mb-2">SCAN BARCODE QRIS DINAMIS</div>
+        <div id="qrisCanvasBox" class="p-3 bg-white border border-slate-200 rounded-2xl shadow-sm"></div>
+        <button type="button" onclick="downloadQrisImage()" class="mt-3 px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 hover-pop inline-flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh Gambar QRIS
+        </button>
+      </div>
+
+      <!-- Transfer Info Box -->
+      <div id="transferInfoSection" class="hidden mt-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">TRANSFER KE REKENING</div>
+        <div id="transferRekText" class="text-sm font-bold text-slate-900">BCA 1234567890</div>
+        <p class="text-[11px] text-slate-500 mt-1">Transfer sesuai total di atas, lalu konfirmasi ke kasir.</p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2.5 mt-4">
+        <button type="button" onclick="finishPaymentToNota()" class="w-full py-3 rounded-full bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 hover-pop shadow-md shadow-rose-500/20">
+          Sudah Bayar — Lihat Nota Digital & Status
+        </button>
+        <button type="button" onclick="sendProofWA()" class="w-full py-2.5 rounded-full border border-emerald-200 bg-white text-emerald-700 text-xs font-semibold hover:bg-emerald-50 hover-pop inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Kirim Bukti Bayar ke WA Kasir
+        </button>
+        <button type="button" onclick="closeQrisModal()" class="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-800">
+          Kembali ke Menu
         </button>
       </div>
     </div>
@@ -972,8 +1080,36 @@
       document.getElementById('chkTotalText').textContent = rp(total);
     }
 
+    function selectTipeOrder(val) {
+      document.getElementById('chkTipe').value = val;
+      document.querySelectorAll('.tipe-card').forEach(btn => {
+        const active = btn.dataset.tipe === val;
+        btn.className = `tipe-card flex items-center gap-2 px-3 py-2.5 rounded-xl text-left transition ${active ? 'border-2 border-brand-600 bg-rose-50/40' : 'border border-slate-200 bg-white'}`;
+        const dot = btn.querySelector('.tipe-dot');
+        dot.className = `tipe-dot w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${active ? 'border-brand-600' : 'border-slate-300'}`;
+        dot.firstElementChild.className = `w-2 h-2 rounded-full ${active ? 'bg-brand-600' : 'bg-transparent'}`;
+      });
+    }
+
+    function selectMetodeBayar(val) {
+      document.getElementById('chkMetode').value = val;
+      document.querySelectorAll('.metode-card').forEach(btn => {
+        const active = btn.dataset.metode === val;
+        btn.className = `metode-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl transition ${active ? 'border-2 border-brand-600 bg-rose-50/40' : 'border border-slate-200 bg-white'}`;
+        const dot = btn.querySelector('.metode-dot');
+        dot.className = `metode-dot w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${active ? 'border-brand-600' : 'border-slate-300'}`;
+        dot.firstElementChild.className = `w-1.5 h-1.5 rounded-full ${active ? 'bg-brand-600' : 'bg-transparent'}`;
+      });
+    }
+
     function openCartModal() {
+      const store = (state.settings.Nama_Toko || 'BAZAAR PRO').toUpperCase();
+      const booth = document.getElementById('hdrBooth').textContent || 'BOOTH C-02';
+      document.getElementById('chkStoreLabel').textContent = store;
+      document.getElementById('chkBoothLabel').textContent = booth;
       renderCartItems();
+      selectTipeOrder(document.getElementById('chkTipe').value || 'Makan di Tempat');
+      selectMetodeBayar(document.getElementById('chkMetode').value || 'QRIS');
       document.getElementById('cartModal').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -983,15 +1119,15 @@
       const list = document.getElementById('cartItemsList');
       list.innerHTML = state.cart.map((it, idx) => `
         <div class="py-2.5 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-xs font-bold text-slate-800">${esc(it.nama)}</div>
-            <div class="text-[11px] text-slate-500">${rp(it.harga)}</div>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="chgQty(${idx}, -1)" class="w-6 h-6 rounded-full border border-slate-200 bg-white text-slate-600 font-bold text-xs hover:bg-slate-100">-</button>
+              <span class="text-xs font-bold w-4 text-center">${it.qty}</span>
+              <button onclick="chgQty(${idx}, 1)" class="w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-xs hover:bg-brand-700">+</button>
+            </div>
+            <div class="text-xs font-bold text-slate-800 truncate">${esc(it.nama)}</div>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="chgQty(${idx}, -1)" class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 font-bold text-xs">-</button>
-            <span class="text-xs font-bold w-4 text-center">${it.qty}</span>
-            <button onclick="chgQty(${idx}, 1)" class="w-6 h-6 rounded-full bg-brand-600 text-white font-bold text-xs">+</button>
-          </div>
+          <div class="text-xs font-bold text-slate-800 shrink-0">${rp(it.harga * it.qty)}</div>
         </div>
       `).join('');
     }
@@ -1003,13 +1139,100 @@
       if (!state.cart.length) closeCartModal();
     }
 
+    // CRC16 CCITT untuk QRIS Dinamis
+    function qrisCRC16(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function buildDynamicQris(staticStr, amount) {
+      const clean = String(staticStr || '').trim();
+      if (!clean || clean.length < 20) return '';
+      const base = clean.slice(0, -4); // buang CRC lama
+      const dynamicFlag = base.replace('010211', '010212');
+      const amtStr = String(Math.round(Number(amount) || 0));
+      const tag54 = '54' + String(amtStr.length).padStart(2, '0') + amtStr;
+      const idx58 = dynamicFlag.indexOf('5802ID');
+      let payload = '';
+      if (idx58 !== -1) {
+        payload = dynamicFlag.slice(0, idx58) + tag54 + dynamicFlag.slice(idx58);
+      } else {
+        payload = dynamicFlag + tag54;
+      }
+      if (!payload.endsWith('6304')) {
+        const idx63 = payload.lastIndexOf('6304');
+        if (idx63 !== -1) payload = payload.slice(0, idx63 + 4);
+        else payload += '6304';
+      }
+      return payload + qrisCRC16(payload);
+    }
+
+    function openPaymentModal(order) {
+      const store = (state.settings.Nama_Toko || 'BAZAAR PRO').toUpperCase();
+      const booth = document.getElementById('hdrBooth').textContent || 'BOOTH C-02';
+      document.getElementById('qrisStoreLabel').textContent = store;
+      document.getElementById('qrisBoothLabel').textContent = booth;
+      document.getElementById('qrisQueueTitle').textContent = `ANTRIAN ${order.Nomor_Antrian}`;
+      document.getElementById('qrisTotalText').textContent = rp(order.Total_Bayar);
+
+      const isQris = order.Metode_Bayar === 'QRIS';
+      document.getElementById('qrisDynamicSection').classList.toggle('hidden', !isQris);
+      document.getElementById('transferInfoSection').classList.toggle('hidden', isQris);
+
+      if (isQris) {
+        const qBox = document.getElementById('qrisCanvasBox');
+        qBox.innerHTML = '';
+        const qStr = buildDynamicQris(state.settings.String_QRIS_Statis, order.Total_Bayar) || state.settings.String_QRIS_Statis || order.ID_Order;
+        new QRCode(qBox, { text: qStr, width: 196, height: 196, correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        document.getElementById('transferRekText').textContent = state.settings.Info_Rekening || 'Hubungi kasir untuk nomor rekening.';
+      }
+
+      document.getElementById('qrisModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeQrisModal() { document.getElementById('qrisModal').classList.add('hidden'); }
+
+    function finishPaymentToNota() {
+      closeQrisModal();
+      switchTab('nota');
+    }
+
+    function downloadQrisImage() {
+      const box = document.getElementById('qrisCanvasBox');
+      const canvas = box.querySelector('canvas');
+      const img = box.querySelector('img');
+      const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!url) return toast('QRIS belum tersedia.');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `QRIS-${state.activeOrder ? state.activeOrder.Nomor_Antrian : 'BAZAAR'}.png`;
+      a.click();
+    }
+
+    function sendProofWA() {
+      const o = state.activeOrder;
+      if (!o) return;
+      const msg = `Halo kak, saya sudah bayar pesanan *${o.Nomor_Antrian}* (${o.ID_Order}) a/n *${o.Nama_Pemesan}* sebesar *${rp(o.Total_Bayar)}* via ${o.Metode_Bayar}. Berikut bukti bayarnya.`;
+      window.open(`https://wa.me/${o.No_WA}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
     async function submitOrder() {
       const nama = document.getElementById('chkNama').value.trim();
       const wa = document.getElementById('chkWA').value.trim();
       if (!nama || wa.length < 9) return toast('Isi Nama & No. WA yang valid.');
       const totalBayar = state.cart.reduce((s, i) => s + i.harga * i.qty, 0);
+      const metodeBayar = document.getElementById('chkMetode').value;
       const btn = document.getElementById('submitOrderBtn');
-      btn.disabled = true; btn.textContent = 'Mengirim...';
+      btn.disabled = true; btn.textContent = 'Memproses...';
       try {
         const res = await apiPost({
           action: 'createOrder',
@@ -1017,7 +1240,7 @@
           items: state.cart,
           totalBayar,
           tipeOrder: document.getElementById('chkTipe').value,
-          metodeBayar: document.getElementById('chkMetode').value,
+          metodeBayar,
           catatan: document.getElementById('chkCatatan').value.trim()
         });
         if (res.ok) {
@@ -1027,11 +1250,15 @@
           updateCartBar();
           closeCartModal();
           renderActiveBanner();
-          switchTab('nota');
+          if (metodeBayar === 'QRIS' || metodeBayar === 'Transfer') {
+            openPaymentModal(res.order);
+          } else {
+            switchTab('nota');
+          }
           toast('Pesanan berhasil dibuat!');
         } else toast(res.error || 'Gagal membuat pesanan.');
       } catch (e) { toast('Koneksi bermasalah.'); }
-      btn.disabled = false; btn.textContent = 'Pesan Sekarang';
+      btn.disabled = false; btn.textContent = 'Bayar & Dapatkan Nomor Antrian';
     }
 
     function renderActiveBanner() {
