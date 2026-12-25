@@ -331,15 +331,15 @@
           <div class="grid grid-cols-3 gap-2 mt-5 text-center text-[10px] font-bold uppercase tracking-wider">
             <div>
               <div id="progBar1" class="h-1.5 rounded-full bg-white mb-1.5"></div>
-              <span class="text-white">DITERIMA</span>
+              <span id="progLbl1" class="text-white">DIKONFIRMASI</span>
             </div>
             <div>
               <div id="progBar2" class="h-1.5 rounded-full bg-white/40 mb-1.5"></div>
-              <span class="text-rose-100">DISIAPKAN</span>
+              <span id="progLbl2" class="text-rose-100">SIAP DIAMBIL</span>
             </div>
             <div>
               <div id="progBar3" class="h-1.5 rounded-full bg-white/40 mb-1.5"></div>
-              <span class="text-rose-100">SIAP DIAMBIL</span>
+              <span id="progLbl3" class="text-rose-100">SELESAI</span>
             </div>
           </div>
           <button onclick="refreshActiveOrder()" class="w-full mt-4 py-2.5 rounded-full bg-white text-brand-600 text-xs font-bold hover:bg-rose-50 hover-pop inline-flex items-center justify-center gap-1.5">
@@ -1515,8 +1515,12 @@
         stageDescEl.textContent = 'Estimasi 3 menit lagi';
         stageDescEl.classList.remove('hidden');
       }
-      document.getElementById('progBar2').className = 'h-1.5 rounded-full mb-1.5 ' + (statusOrderLower !== 'menunggu' ? 'bg-white' : 'bg-white/40');
-      document.getElementById('progBar3').className = 'h-1.5 rounded-full mb-1.5 ' + (isSiap ? 'bg-white' : 'bg-white/40');
+      document.getElementById('progBar1').className = 'h-1.5 rounded-full mb-1.5 bg-white';
+      document.getElementById('progLbl1').className = 'text-white';
+      document.getElementById('progBar2').className = 'h-1.5 rounded-full mb-1.5 ' + (isSiap ? 'bg-white' : 'bg-white/40');
+      document.getElementById('progLbl2').className = isSiap ? 'text-white' : 'text-rose-100';
+      document.getElementById('progBar3').className = 'h-1.5 rounded-full mb-1.5 ' + (isDoneOrderNota ? 'bg-white' : 'bg-white/40');
+      document.getElementById('progLbl3').className = isDoneOrderNota ? 'text-white' : 'text-rose-100';
 
       const items = Array.isArray(o.Detail_Item) ? o.Detail_Item : [];
       document.getElementById('notaItemsList').innerHTML = items.map(it => `
